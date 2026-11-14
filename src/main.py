@@ -4,6 +4,7 @@ import sys
 
 from cargo import CargoRegistry, RegistryError
 from config import parse_args
+from graph import build_graph
 from testrepo import TestRepositoryError, load_repository
 
 EXIT_REPOSITORY = 3
@@ -20,14 +21,17 @@ def make_source(options):
 
 
 def main(argv=None):
-    """Вывести прямые зависимости корневого пакета."""
+    """Вывести транзитивный граф и обнаруженные циклы."""
     options = parse_args(argv)
     try:
-        dependencies = make_source(options)(options.package)
+        graph = build_graph(options.package, make_source(options))
     except (RegistryError, TestRepositoryError) as exc:
         print(f"Ошибка репозитория: {exc}", file=sys.stderr)
         return EXIT_REPOSITORY
-    print("\n".join(dependencies) if dependencies else "(нет зависимостей)")
+    for name, dependencies in graph.edges.items():
+        print(f"{name}: {' '.join(dependencies)}")
+    for cycle in graph.cycles:
+        print("Цикл: " + " -> ".join(cycle))
     return 0
 
 
