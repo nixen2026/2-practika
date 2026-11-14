@@ -5,6 +5,7 @@ import sys
 from cargo import CargoRegistry, RegistryError
 from config import parse_args
 from graph import build_graph
+from order import load_order
 from testrepo import TestRepositoryError, load_repository
 
 EXIT_REPOSITORY = 3
@@ -21,15 +22,14 @@ def make_source(options):
 
 
 def main(argv=None):
-    """Вывести транзитивный граф и обнаруженные циклы."""
+    """Вывести порядок загрузки и предупредить о циклах."""
     options = parse_args(argv)
     try:
         graph = build_graph(options.package, make_source(options))
     except (RegistryError, TestRepositoryError) as exc:
         print(f"Ошибка репозитория: {exc}", file=sys.stderr)
         return EXIT_REPOSITORY
-    for name, dependencies in graph.edges.items():
-        print(f"{name}: {' '.join(dependencies)}")
+    print("Порядок загрузки: " + " -> ".join(load_order(graph)))
     for cycle in graph.cycles:
         print("Цикл: " + " -> ".join(cycle))
     return 0
