@@ -2,6 +2,7 @@
 
 import json
 import re
+from http import HTTPStatus
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
@@ -35,9 +36,9 @@ class CargoRegistry:
             with urlopen(request, timeout=TIMEOUT) as response:
                 payload = json.load(response)
         except HTTPError as exc:
-            message = f"данные не найдены: {url}" if exc.code == 404 else (
-                f"HTTP {exc.code}: {url}"
-            )
+            message = f"HTTP {exc.code}: {url}"
+            if exc.code == HTTPStatus.NOT_FOUND:
+                message = f"данные не найдены: {url}"
             raise RegistryError(message) from exc
         except (URLError, OSError) as exc:
             raise RegistryError(f"не удалось прочитать {url}: {exc}") from exc
@@ -50,7 +51,7 @@ class CargoRegistry:
     def dependencies(self, name):
         """Получить обычные обязательные зависимости стабильной версии."""
         resource = f"crates/{quote(name, safe='')}"
-        payload = self.fetch(f"{resource}?include=crate")
+        payload = self.fetch(resource)
         version = stable_version(payload)
         response = self.fetch(f"{resource}/{version}/dependencies")
         return dependency_names(response)

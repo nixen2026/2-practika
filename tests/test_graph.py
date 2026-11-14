@@ -11,6 +11,7 @@ class GraphTest(unittest.TestCase):
     """Проверка порядка обхода и поведения на разных графах."""
 
     def graph(self, filename, package="A"):
+        """Построить граф из тестового файла."""
         repository = load_repository(ROOT / "repos" / filename)
         return build_graph(package, lambda name: repository.get(name, []))
 
@@ -19,6 +20,7 @@ class GraphTest(unittest.TestCase):
         calls = []
 
         def source(name):
+            """Зафиксировать порядок запросов тестовых пакетов."""
             calls.append(name)
             return repository[name]
 

@@ -35,7 +35,7 @@ class CargoTest(unittest.TestCase):
         urls = [call.args[0].full_url for call in urlopen.call_args_list]
         base = "https://crates.io/api/v1/crates/serde_json"
         self.assertEqual(urls, [
-            f"{base}?include=crate", f"{base}/1.2.3/dependencies",
+            base, f"{base}/1.2.3/dependencies",
         ])
 
     @patch("cargo.urlopen")

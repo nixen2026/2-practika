@@ -56,6 +56,6 @@ def load_repository(path):
     """Прочитать тестовый репозиторий из файла."""
     try:
         text = Path(path).read_text(encoding="utf-8")
-    except OSError as exc:
+    except (OSError, UnicodeError) as exc:
         raise TestRepositoryError(f"не удалось прочитать {path}") from exc
     return parse_repository(text)
